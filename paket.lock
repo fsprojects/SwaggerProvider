@@ -8,10 +8,10 @@ NUGET
     Microsoft.Bcl.AsyncInterfaces (11.0) - restriction: || (>= net462) (&& (< net8.0) (>= netstandard2.0))
       System.Threading.Tasks.Extensions (>= 4.6.3) - restriction: || (>= net462) (&& (>= netstandard2.0) (< netstandard2.1))
     Microsoft.NETCore.Platforms (7.0.4) - restriction: >= net461
-    Microsoft.OpenApi (2.13)
+    Microsoft.OpenApi (2.13.1)
       System.Text.Json (>= 8.0.5) - restriction: && (< net8.0) (>= netstandard2.0)
-    Microsoft.OpenApi.YamlReader (2.13)
-      Microsoft.OpenApi (>= 2.13) - restriction: >= netstandard2.0
+    Microsoft.OpenApi.YamlReader (2.13.1)
+      Microsoft.OpenApi (>= 2.13.1) - restriction: >= netstandard2.0
       SharpYaml (>= 2.1.5) - restriction: >= netstandard2.0
       System.Text.Json (>= 8.0.5) - restriction: && (< net8.0) (>= netstandard2.0)
     NETStandard.Library (2.0.3) - restriction: >= net461
@@ -479,7 +479,7 @@ NUGET
       System.Text.Encodings.Web (>= 11.0)
     Microsoft.Net.Http.Headers (10.0.15)
       Microsoft.Extensions.Primitives (>= 10.0.15)
-    Microsoft.OpenApi (2.13)
+    Microsoft.OpenApi (2.13.1)
     Microsoft.Win32.Registry (5.0)
       System.Security.AccessControl (>= 5.0)
       System.Security.Principal.Windows (>= 5.0)
@@ -548,7 +548,7 @@ NUGET
     Microsoft.NET.Test.Sdk (18.12)
       Microsoft.CodeCoverage (>= 18.12)
       Microsoft.TestPlatform.TestHost (>= 18.12)
-    Microsoft.OpenApi (2.13)
+    Microsoft.OpenApi (2.13.1)
     Microsoft.TestPlatform.ObjectModel (18.12)
     Microsoft.TestPlatform.TestHost (18.12)
       Microsoft.TestPlatform.ObjectModel (>= 18.12)

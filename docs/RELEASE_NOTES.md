@@ -1,3 +1,9 @@
+#### 4.3.1 - December 3, 2026
+
+- eng: update FSharp.TypeProviders.SDK for better design-time performance (#524)
+- eng: update Fantomas to 8.1.3 (#523)
+- ci: reschedule the repo-assist workflow
+
 #### 4.3.0 - November 14, 2026
 
 - eng: bump Paket from 10.3.1 to 11.0.1 (#510, #517)
