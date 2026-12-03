@@ -49,11 +49,11 @@ NUGET
     System.ValueTuple (4.6.2) - restriction: >= net462
 GITHUB
   remote: fsprojects/FSharp.TypeProviders.SDK
-    src/ProvidedTypes.fs (aaf8dc8b7115fdc322f01c73ddffa263b083af4d)
-    src/ProvidedTypes.fsi (aaf8dc8b7115fdc322f01c73ddffa263b083af4d)
+    src/ProvidedTypes.fs (da1c09de3cd579082518703dd582acba7d7e83e8)
+    src/ProvidedTypes.fsi (da1c09de3cd579082518703dd582acba7d7e83e8)
   remote: fsprojects/FSharp.Data
-    src/FSharp.Data.Runtime.Utilities/NameUtils.fs (4b28171e9b49565e8ffc29fda2b76dbea2ce5b86)
-    src/FSharp.Data.Runtime.Utilities/Pluralizer.fs (4b28171e9b49565e8ffc29fda2b76dbea2ce5b86)
+    src/FSharp.Data.Runtime.Utilities/NameUtils.fs (639c9c37cb80b9a94b2957b110fa6c3607dde7ce)
+    src/FSharp.Data.Runtime.Utilities/Pluralizer.fs (639c9c37cb80b9a94b2957b110fa6c3607dde7ce)
 GROUP Server
 RESTRICTION: == net10.0
 NUGET
