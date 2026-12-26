@@ -518,7 +518,7 @@ type OperationCompiler(schema: OpenApiDocument, defCompiler: DefinitionCompiler,
                                 @>
                             | Some(TextPlain, textObj) ->
                                 <@
-                                    let text = (%%textObj: obj).ToString()
+                                    let text = RuntimeHelpers.toParam(%%textObj: obj)
                                     let msg = %httpRequestMessage
                                     msg.Content <- RuntimeHelpers.toTextContent(text)
                                     msg

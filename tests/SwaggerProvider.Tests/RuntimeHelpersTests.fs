@@ -1539,6 +1539,30 @@ module FormatObjectTests =
         }
 
     [<Fact>]
+    let ``toFormUrlEncodedContent repeats the key for each array element``() =
+        task {
+            use content =
+                toFormUrlEncodedContent(
+                    seq {
+                        ("tag", box [| "a"; "b" |])
+                        ("id", box [| Some 1; None; Some 2 |])
+                        ("empty", box Array.empty<string>)
+                    }
+                )
+
+            let! body = content.ReadAsStringAsync()
+            body |> shouldEqual "tag=a&tag=b&id=1&id=2"
+        }
+
+    [<Fact>]
+    let ``toFormUrlEncodedContent keeps byte array as a single base64 value``() =
+        task {
+            use content = toFormUrlEncodedContent(seq { ("data", box [| 1uy; 2uy; 3uy |]) })
+            let! body = content.ReadAsStringAsync()
+            body |> shouldEqual "data=AQID"
+        }
+
+    [<Fact>]
     let ``toFormUrlEncodedContent excludes null values``() =
         task {
             use content =
@@ -1765,6 +1789,20 @@ module ToMultipartFormDataContentTests =
             |> shouldEqual "present"
 
             body |> shouldEqual "yes"
+        }
+
+
+    [<Fact>]
+    let ``toMultipartFormDataContent adds each array element as a separate part``() =
+        task {
+            use content = toMultipartFormDataContent(seq { ("tag", box [| "a"; "b" |]) })
+            let parts = content |> Seq.toArray
+            let! bodies = parts |> Array.map(fun p -> p.ReadAsStringAsync()) |> Task.WhenAll
+            bodies |> shouldEqual [| "a"; "b" |]
+
+            parts
+            |> Array.forall(fun p -> p.Headers.ContentDisposition.Name.Trim('"') = "tag")
+            |> shouldEqual true
         }
 
 
