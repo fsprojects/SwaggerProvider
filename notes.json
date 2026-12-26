@@ -16,26 +16,33 @@
     {
       "area": "tests",
       "checked_at": "2026-12-26",
-      "result": "Both test projects ran 0 tests since #522; runner restore PR opened",
-      "follow_up": "Verify runner PR merged; consider CI guard against zero tests"
+      "result": "Runner restored in #530 (merged); 609 unit tests run",
+      "follow_up": "Consider CI guard against zero tests"
     }
   ],
-  "completed_actions": [],
+  "completed_actions": [
+    {
+      "key": "Review PR #528",
+      "completed_at": "2026-12-26"
+    },
+    {
+      "key": "Review PR #529",
+      "completed_at": "2026-12-26"
+    },
+    {
+      "key": "Review PR #530",
+      "completed_at": "2026-12-26"
+    },
+    {
+      "key": "Review PR #531",
+      "completed_at": "2026-12-26"
+    }
+  ],
   "priorities": [
     {
-      "task": 5,
-      "item": "form/multipart array serialisation",
-      "note": "Verify whether string[] is sent as its type name"
-    },
-    {
-      "task": 5,
-      "item": "culture-sensitive text/plain body",
-      "note": "Check body formatting in OperationCompiler"
-    },
-    {
-      "task": 6,
-      "item": "invariant formatting PR",
-      "note": "Draft PR from branch repo-assist/fix-invariant-param-formatting"
+      "task": 9,
+      "item": "CI guard against zero tests",
+      "note": "Fail the run if no tests execute"
     }
   ]
 }
