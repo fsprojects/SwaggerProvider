@@ -5,9 +5,13 @@ module SwaggerProvider.Tests.Schema_OperationCompilationTests
 /// and async vs task mode.
 
 open System
+open System.Globalization
+open System.Net
+open System.Net.Http
 open System.Reflection
 open System.Threading
 open System.Threading.Tasks
+open Microsoft.FSharp.Linq.RuntimeHelpers
 open Microsoft.FSharp.Quotations
 open Microsoft.FSharp.Quotations.ExprShape
 open Microsoft.FSharp.Quotations.Patterns
@@ -1463,6 +1467,66 @@ let ``text/plain request body has CancellationToken as last parameter``() =
     let method = (findMethod types "EchoText").Value
     let lastParam = method.GetParameters() |> Array.last
     lastParam.ParameterType |> shouldEqual typeof<CancellationToken>
+
+type private CaptureTextBodyHandler() =
+    inherit HttpMessageHandler()
+
+    let mutable body = ""
+
+    member _.Body = body
+
+    override _.SendAsync(request, _) =
+        body <- request.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+        Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK))
+
+let private sendTextPlainBody<'T> schemaType (value: 'T) =
+    let schema = textPlainBodySchema.Replace("type: string", schemaType)
+    let method = (findMethod (compileTaskSchema schema) "EchoText").Value
+    let parameters = method.GetParameters()
+    parameters[0].ParameterType |> shouldEqual typeof<'T>
+
+    use handler = new CaptureTextBodyHandler()
+    use httpClient = new HttpClient(handler, BaseAddress = Uri("http://localhost"))
+    let client = Swagger.ProvidedApiClientBase(httpClient, null)
+    let bodyVar = Var("textPlain", typeof<'T>)
+
+    let body =
+        getInvokeCode
+            method
+            [
+                Expr.Value(client, typeof<Swagger.ProvidedApiClientBase>)
+                Expr.Var bodyVar
+                Expr.Value(CancellationToken.None)
+            ]
+
+    let body =
+        body.Substitute(fun v ->
+            if v = bodyVar then
+                Some(Expr.Value(value, typeof<'T>))
+            else
+                None)
+
+    let originalCulture = CultureInfo.CurrentCulture
+
+    try
+        CultureInfo.CurrentCulture <- CultureInfo("de-DE")
+        let operation = LeafExpressionConverter.EvaluateQuotation(body) :?> Task<unit>
+        operation.GetAwaiter().GetResult()
+        handler.Body
+    finally
+        CultureInfo.CurrentCulture <- originalCulture
+
+[<Fact>]
+let ``generated text/plain numeric body uses invariant culture``() =
+    sendTextPlainBody "type: number\n              format: double" 1.5
+    |> shouldEqual "1.5"
+
+[<Fact>]
+let ``generated text/plain date body uses ISO 8601``() =
+    let value = DateTimeOffset(2024, 1, 2, 3, 4, 5, TimeSpan.FromHours(2))
+
+    sendTextPlainBody "type: string\n              format: date-time" value
+    |> shouldEqual "2024-01-02T03:04:05.0000000+02:00"
 
 // ── application/octet-stream response ────────────────────────────────────────
 
