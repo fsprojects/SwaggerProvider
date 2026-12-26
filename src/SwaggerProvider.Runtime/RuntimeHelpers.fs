@@ -642,6 +642,16 @@ module RuntimeHelpers =
                 |> Option.ofObj
                 |> Option.map(fun value -> (name, value)))
 
+    // Form fields carry one value each, so arrays (except base64 byte[]) are sent as repeated fields.
+    let private toFormValues(value: obj) : string seq =
+        let values =
+            match value with
+            | :? array<byte> -> Seq.singleton value
+            | :? Array as xs -> Seq.cast<obj> xs
+            | _ -> Seq.singleton value
+
+        values |> Seq.map toParam |> Seq.filter(isNull >> not)
+
     let toMultipartFormDataContent(keyValues: seq<string * obj>) =
         let cnt = new MultipartFormDataContent()
 
@@ -655,9 +665,7 @@ module RuntimeHelpers =
             | :? IO.Stream as stream -> addFileStream name stream
             | :? (IO.Stream[]) as streams -> streams |> Seq.iter(addFileStream name)
             | x ->
-                let strValue = toParam x
-
-                if not(isNull strValue) then
+                for strValue in toFormValues x do
                     cnt.Add(toStringContent strValue, name)
 
         cnt
@@ -665,16 +673,9 @@ module RuntimeHelpers =
     let toFormUrlEncodedContent(keyValues: seq<string * obj>) =
         let keyValues =
             keyValues
-            |> Seq.choose(fun (k, v) ->
-                if isNull v then
-                    None
-                else
-                    let param = toParam v
-
-                    if isNull param then
-                        None
-                    else
-                        Some(Collections.Generic.KeyValuePair(k, param)))
+            |> Seq.collect(fun (k, v) ->
+                toFormValues v
+                |> Seq.map(fun param -> Collections.Generic.KeyValuePair(k, param)))
 
         new FormUrlEncodedContent(keyValues)
 
