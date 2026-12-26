@@ -42,6 +42,7 @@ group Test
 
     nuget Microsoft.NET.Test.Sdk
     nuget FsUnit.Xunit
+    nuget xunit.v3.mtp-off ~> 4.0
 
     nuget Microsoft.OpenApi ~> 2
     nuget FSharp.SystemTextJson
