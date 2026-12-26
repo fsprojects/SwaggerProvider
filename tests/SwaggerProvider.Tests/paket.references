@@ -2,6 +2,7 @@ group Test
     FSharp.Core
     FSharp.SystemTextJson
     FsUnit.xUnit
+    xunit.v3.mtp-off
     Microsoft.NET.Test.Sdk
     Microsoft.OpenApi
     System.Text.Json
