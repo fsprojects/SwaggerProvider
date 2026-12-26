@@ -38,6 +38,10 @@ type TaskExtensions() =
         }
 
 module RuntimeHelpers =
+    // Wire values must not depend on the client's regional settings (e.g. "1,5" under de-DE).
+    let inline private toInvariantString(value: obj) =
+        Convert.ToString(value, Globalization.CultureInfo.InvariantCulture)
+
     // Builds the (name, str) list directly in a single backward pass over the array,
     // avoiding the intermediate array allocation that `Array.map |> Array.toList` would
     // otherwise produce (this runs once per array-typed query/path/header parameter).
@@ -45,7 +49,7 @@ module RuntimeHelpers =
         let mutable acc = []
 
         for i in values.Length - 1 .. -1 .. 0 do
-            acc <- (name, values[i].ToString()) :: acc
+            acc <- (name, toInvariantString(box values[i])) :: acc
 
         acc
 
@@ -248,11 +252,11 @@ module RuntimeHelpers =
         // these avoid calling GetType() and the subsequent type checks
         // (FullName twice, IsGenericType, IsEnum) that follow in the generic branch.
         | :? string as s -> s
-        | :? int32 as i -> i.ToString()
-        | :? int64 as i -> i.ToString()
+        | :? int32 as i -> toInvariantString i
+        | :? int64 as i -> toInvariantString i
         | :? bool as b -> b.ToString()
-        | :? float32 as f -> f.ToString()
-        | :? double as d -> d.ToString()
+        | :? float32 as f -> toInvariantString f
+        | :? double as d -> toInvariantString d
         | :? Guid as g -> g.ToString()
         // Byte arrays are encoded as base64 — the OpenAPI "byte" format (RFC 4648).
         // Without this arm, byte[] falls through to obj.ToString() → "System.Byte[]",
@@ -291,7 +295,8 @@ module RuntimeHelpers =
                 let serializer = enumSerializerCache.GetOrAdd(ty, enumSerializerFactory)
                 serializer obj
             else
-                obj.ToString()
+                // Covers decimal and other IFormattable types.
+                toInvariantString obj
 
     let toJsonParam (obj: obj) (client: Swagger.ProvidedApiClientBase) (required: bool) =
         // Only a missing optional argument is omitted; required null and Some null are JSON values.

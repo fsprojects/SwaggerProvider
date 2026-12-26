@@ -63,6 +63,36 @@ module ToParamTests =
         let result = toParam(box 2.718281828)
         result |> shouldContainText "2.718"
 
+    let private underCulture (name: string) (action: unit -> unit) =
+        let original = Globalization.CultureInfo.CurrentCulture
+
+        try
+            Globalization.CultureInfo.CurrentCulture <- Globalization.CultureInfo(name)
+            action()
+        finally
+            Globalization.CultureInfo.CurrentCulture <- original
+
+    [<Fact>]
+    let ``toParam formats numbers independently of the current culture``() =
+        underCulture "de-DE" (fun () ->
+            toParam(box 1.5f) |> shouldEqual "1.5"
+            toParam(box 2.5) |> shouldEqual "2.5"
+            toParam(box 3.5M) |> shouldEqual "3.5"
+            toParam(box(Some 4.5)) |> shouldEqual "4.5")
+
+    [<Fact>]
+    let ``toQueryParams formats number arrays independently of the current culture``() =
+        underCulture "de-DE" (fun () ->
+            let client = Unchecked.defaultof<Swagger.ProvidedApiClientBase>
+
+            toQueryParams "f" (box [| 1.5f |]) client
+            |> shouldEqual [ "f", "1.5" ]
+
+            toQueryParams "d" (box [| 2.5 |]) client |> shouldEqual [ "d", "2.5" ]
+
+            toQueryParams "o" (box [| Some 3.5; None |]) client
+            |> shouldEqual [ "o", "3.5" ])
+
     [<Fact>]
     let ``toParam uses ToString for strings``() =
         let result = toParam(box "hello world")
