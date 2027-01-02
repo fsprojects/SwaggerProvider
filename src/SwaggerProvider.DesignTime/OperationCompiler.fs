@@ -437,10 +437,7 @@ type OperationCompiler(schema: OpenApiDocument, defCompiler: DefinitionCompiler,
                                 |> Expr.Cast<string>
                             | _, false ->
                                 let method =
-if
-    param.In.HasValue
-    && param.In.Value = ParameterLocation.Path
-                                    then
+                                    if param.In.HasValue && param.In.Value = ParameterLocation.Path then
                                         toPathParamMethod
                                     else
                                         toParamMethod
