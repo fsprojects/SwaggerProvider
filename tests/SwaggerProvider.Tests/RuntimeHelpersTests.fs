@@ -188,6 +188,26 @@ module ToParamTests =
         toParam(box [| Some 1; None; Some 3 |]) |> shouldEqual "1,3"
 
     [<Fact>]
+    let ``toPathParam escapes each array element before joining``() =
+        let values = [| Some "a?b,c"; None; Some "x/y #é%"; Some "" |]
+
+        toPathParam(box values)
+        |> shouldEqual "a%3Fb%2Cc,x%2Fy%20%23%C3%A9%25,"
+
+        toPathParam(box(Some values))
+        |> shouldEqual "a%3Fb%2Cc,x%2Fy%20%23%C3%A9%25,"
+
+        toParam(box values) |> shouldEqual "a?b,c,x/y #é%,"
+
+    [<Fact>]
+    let ``toPathParam preserves scalar and byte array formatting``() =
+        toPathParam(box "a?b") |> shouldEqual "a?b"
+        toPathParam(box [| 255uy |]) |> shouldEqual "/w=="
+        toPathParam(box(Some [| 255uy |])) |> shouldEqual "/w=="
+        toPathParam(box(None: string[] option)) |> shouldEqual null
+        toPathParam(box([||]: string[])) |> shouldEqual ""
+
+    [<Fact>]
     let ``toParam encodes byte array as base64 (OpenAPI 'byte' format)``() =
         // Without the byte[] arm, obj.ToString() would yield "System.Byte[]".
         // The correct encoding for the OpenAPI "byte" format is standard base64.

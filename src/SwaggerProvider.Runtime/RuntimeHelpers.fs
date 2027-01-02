@@ -305,6 +305,18 @@ module RuntimeHelpers =
                 // Covers decimal and other IFormattable types.
                 toInvariantString obj
 
+    let toPathParam(obj: obj) =
+        match unwrapOptionalValue obj with
+        | :? array<byte> -> toParam obj
+        | :? Array as xs ->
+            xs
+            |> Seq.cast<obj>
+            |> Seq.map toParam
+            |> Seq.filter(isNull >> not)
+            |> Seq.map Uri.EscapeDataString
+            |> String.concat ","
+        | _ -> toParam obj
+
     let toJsonParam (obj: obj) (client: Swagger.ProvidedApiClientBase) (required: bool) =
         // Only a missing optional argument is omitted; required null and Some null are JSON values.
         if isNull obj && not required then
