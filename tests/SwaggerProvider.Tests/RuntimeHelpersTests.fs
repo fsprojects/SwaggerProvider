@@ -1020,6 +1020,20 @@ module CreateHttpRequestFromQueryListsTests =
 module FillHeadersAndCookiesTests =
 
     [<Fact>]
+    let ``fillHeadersAndCookies preserves escaped cookie array elements``() =
+        use req = new HttpRequestMessage()
+        let values = [| "a; injected=1"; "b" |]
+        fillHeadersAndCookies req [ ("X-Value", toParam(box values)) ] [ ("ids", toPathParam(box values)) ]
+
+        req.Headers.GetValues("Cookie")
+        |> Seq.exactlyOne
+        |> shouldEqual "ids=a%3B%20injected%3D1,b"
+
+        req.Headers.GetValues("X-Value")
+        |> Seq.exactlyOne
+        |> shouldEqual "a; injected=1,b"
+
+    [<Fact>]
     let ``fillHeadersAndCookies emits Cookie header with canonical '; ' separator``() =
         use req = new HttpRequestMessage(HttpMethod.Get, "http://example.com/")
         fillHeadersAndCookies req [] [ ("a", "1"); ("b", "2"); ("c", "3") ]

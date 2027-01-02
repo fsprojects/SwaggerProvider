@@ -1887,8 +1887,8 @@ let private paramType types name =
 [<Theory>]
 [<InlineData("path", true)>]
 [<InlineData("header", false)>]
-[<InlineData("cookie", false)>]
-let ``array parameter selects path-specific serialization only for paths`` (location: string) expected =
+[<InlineData("cookie", true)>]
+let ``array parameter selects escaped serialization for paths and cookies`` (location: string) expected =
     let types =
         singleParamSchema
             $"""        - name: id
