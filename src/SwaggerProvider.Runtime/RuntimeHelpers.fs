@@ -264,6 +264,13 @@ module RuntimeHelpers =
         // Note: toQueryParams has its own byte[]/Option<byte[]> arms that use
         // client.Serialize; this arm aligns with that behaviour for all other contexts.
         | :? array<byte> as xs -> Convert.ToBase64String xs
+        // Comma-separated, per the OpenAPI default "simple" style for path and header arrays.
+        | :? Array as xs ->
+            xs
+            |> Seq.cast<obj>
+            |> Seq.map toParam
+            |> Seq.filter(isNull >> not)
+            |> String.concat ","
         | _ ->
             // Hoist GetType() once; previously tryFormatDateOnly and tryFormatTimeOnly
             // each called GetType() internally, resulting in up to 3 GetType() calls for
@@ -297,6 +304,18 @@ module RuntimeHelpers =
             else
                 // Covers decimal and other IFormattable types.
                 toInvariantString obj
+
+    let toPathParam(obj: obj) =
+        match unwrapOptionalValue obj with
+        | :? array<byte> -> toParam obj
+        | :? Array as xs ->
+            xs
+            |> Seq.cast<obj>
+            |> Seq.map toParam
+            |> Seq.filter(isNull >> not)
+            |> Seq.map Uri.EscapeDataString
+            |> String.concat ","
+        | _ -> toParam obj
 
     let toJsonParam (obj: obj) (client: Swagger.ProvidedApiClientBase) (required: bool) =
         // Only a missing optional argument is omitted; required null and Some null are JSON values.

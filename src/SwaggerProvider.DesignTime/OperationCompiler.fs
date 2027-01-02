@@ -66,6 +66,11 @@ type OperationCompiler(schema: OpenApiDocument, defCompiler: DefinitionCompiler,
         | Call(None, m, _) -> m
         | _ -> failwith "Cannot extract toParam MethodInfo"
 
+    let toPathParamMethod =
+        match <@@ RuntimeHelpers.toPathParam(null) @@> with
+        | Call(None, m, _) -> m
+        | _ -> failwith "Cannot extract toPathParam MethodInfo"
+
     let toQueryParamsMethod =
         match <@@ RuntimeHelpers.toQueryParams "" null Unchecked.defaultof<ProvidedApiClientBase> @@> with
         | Call(None, m, _) -> m
@@ -430,7 +435,18 @@ type OperationCompiler(schema: OpenApiDocument, defCompiler: DefinitionCompiler,
                             | _, true ->
                                 Expr.Call(toJsonParamMethod, [ obj; this; Expr.Value param.Required ])
                                 |> Expr.Cast<string>
-                            | _, false -> Expr.Call(toParamMethod, [ obj ]) |> Expr.Cast<string>
+                            | _, false ->
+                                let method =
+                                    if
+                                        param.In.HasValue
+                                        && (param.In.Value = ParameterLocation.Path
+                                            || param.In.Value = ParameterLocation.Cookie)
+                                    then
+                                        toPathParamMethod
+                                    else
+                                        toParamMethod
+
+                                Expr.Call(method, [ obj ]) |> Expr.Cast<string>
 
                         let coerceQueryString (param: IOpenApiParameter) name expr =
                             let obj = Expr.Coerce(expr, typeof<obj>)

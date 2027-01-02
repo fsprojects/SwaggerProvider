@@ -1884,6 +1884,26 @@ let private paramType types name =
     |> Array.find(fun p -> p.Name = name)
     |> _.ParameterType
 
+[<Theory>]
+[<InlineData("path", true)>]
+[<InlineData("header", false)>]
+[<InlineData("cookie", true)>]
+let ``array parameter selects escaped serialization for paths and cookies`` (location: string) expected =
+    let types =
+        singleParamSchema
+            $"""        - name: id
+          in: {location}
+          required: true
+          schema:
+            type: array
+            items:
+              type: string"""
+        |> compileTaskSchema
+
+    let body = buildInvokeBody types "Scan"
+    body |> containsMethodCall "toPathParam" |> shouldEqual expected
+    body |> containsMethodCall "toParam" |> shouldEqual(not expected)
+
 [<Fact>]
 let ``parameter with both schema and content prefers schema``() =
     let types =
