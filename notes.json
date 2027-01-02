@@ -18,6 +18,12 @@
       "checked_at": "2026-12-26",
       "result": "Runner restored in #530 (merged); 609 unit tests run",
       "follow_up": "Consider CI guard against zero tests"
+    },
+    {
+      "area": "code",
+      "checked_at": "2027-01-02",
+      "result": "Draft PR: comma-join array path/header/cookie params (branch repo-assist/fix-array-path-header-params)",
+      "follow_up": "Untested: dotnet first-run failed (/run/user/1001). Check CI. Maybe path string escaping."
     }
   ],
   "completed_actions": [
