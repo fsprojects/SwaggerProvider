@@ -264,6 +264,13 @@ module RuntimeHelpers =
         // Note: toQueryParams has its own byte[]/Option<byte[]> arms that use
         // client.Serialize; this arm aligns with that behaviour for all other contexts.
         | :? array<byte> as xs -> Convert.ToBase64String xs
+        // Comma-separated, per the OpenAPI default "simple" style for path and header arrays.
+        | :? Array as xs ->
+            xs
+            |> Seq.cast<obj>
+            |> Seq.map toParam
+            |> Seq.filter(isNull >> not)
+            |> String.concat ","
         | _ ->
             // Hoist GetType() once; previously tryFormatDateOnly and tryFormatTimeOnly
             // each called GetType() internally, resulting in up to 3 GetType() calls for

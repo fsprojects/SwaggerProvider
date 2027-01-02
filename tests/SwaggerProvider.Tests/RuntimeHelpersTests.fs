@@ -173,6 +173,21 @@ module ToParamTests =
         result |> shouldEqual null
 
     [<Fact>]
+    let ``toParam joins string array with commas``() =
+        toParam(box [| "a"; "b" |]) |> shouldEqual "a,b"
+
+    [<Fact>]
+    let ``toParam formats each array element``() =
+        toParam(box [| 1.5; 2.0 |]) |> shouldEqual "1.5,2"
+
+        toParam(box [| DateTimeOffset(2025, 1, 2, 3, 4, 5, TimeSpan.Zero) |])
+        |> shouldEqual "2025-01-02T03:04:05.0000000+00:00"
+
+    [<Fact>]
+    let ``toParam skips None array elements``() =
+        toParam(box [| Some 1; None; Some 3 |]) |> shouldEqual "1,3"
+
+    [<Fact>]
     let ``toParam encodes byte array as base64 (OpenAPI 'byte' format)``() =
         // Without the byte[] arm, obj.ToString() would yield "System.Byte[]".
         // The correct encoding for the OpenAPI "byte" format is standard base64.
